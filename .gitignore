@@ -1,0 +1,18 @@
+# .NET build & IDE artifacts
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Runtime data & local antiforgery keys (recreated automatically)
+App_Data/bookings.json
+App_Data/bookings.json.tmp
+App_Data/keys/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

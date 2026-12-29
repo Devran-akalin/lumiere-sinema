@@ -1,0 +1,49 @@
+@model object
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumière — Vizyonda</title>
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;display=swap">
+<link rel="stylesheet" href="/cinema.css?v=11">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+@Html.AntiForgeryToken()
+<main id="stage" aria-label="Koltuk seçimi">
+  <div id="hall"></div>
+  <section id="map" hidden aria-label="İki boyutlu koltuk planı"></section>
+  <div id="shade"></div><div id="grain"></div>
+  <div id="pins"></div><div id="tip" hidden></div>
+  <div id="fade"></div>
+</main>
+<header>
+  <div class="identity"><div class="brand"><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M21 35 17 2h8zM17 35 6 6l7-2zM25 35 36 6l-7-2zM13 35 0 16l5-4zM29 35l13-19-5-4z"/></svg>Lumière</div><span class="divide"></span><div id="room"></div></div>
+  <nav>
+    <button data-do="tickets" class="quiet" aria-label="Biletlerim"><i data-icon="ticket"></i><span>Biletlerim</span></button>
+    <button data-do="sound" class="circle glass" id="sound" aria-label="Sinema sesleri kapalı" aria-pressed="false" title="Sinema sesleri kapalı"></button>
+    <button data-do="light" class="circle glass" id="light"></button>
+    <div id="switch" class="glass"><button data-do="3d" aria-label="3 boyutlu salon" aria-pressed="true">3B</button><button data-do="2d" aria-label="2 boyutlu plan" aria-pressed="false">2B</button></div>
+  </nav>
+</header>
+<div id="overview">
+ <div id="tools" class="glass">
+  <button data-do="plus" aria-label="Yakınlaştır" title="Yakınlaştır"><i data-icon="plus"></i></button>
+  <button data-do="minus" aria-label="Uzaklaştır" title="Uzaklaştır"><i data-icon="minus"></i></button>
+  <button data-do="reset" aria-label="İlk açıya dön" title="İlk açıya dön"><i data-icon="reset"></i></button>
+ </div>
+ <div id="legend"></div>
+ <div id="bar" class="glass"></div>
+</div>
+<div id="pov" hidden></div>
+<dialog id="dialog" class="glass" aria-labelledby="heading"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="intro"><div class="brand">Lumière</div><progress value="4" max="100" aria-label="Salon hazırlanıyor"></progress><small>FİLMLER HAZIRLANIYOR</small></div>
+<script id="data" type="application/json">@Json.Serialize(Model)</script>
+<script type="module" src="/app.js?v=11"></script>
+</body></html>
