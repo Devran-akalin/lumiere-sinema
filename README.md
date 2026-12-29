@@ -1,8 +1,14 @@
 # Lumière | Sinema bilet sistemi
 
-ASP.NET Core MVC ve Three.js ile geliştirilen Türkçe bir üniversite projesi. Beş kurgusal film için seans seçebilir, koltukların perdeye bakış açısını deneyebilir ve örnek bir bilet üretebilirsiniz.
+ASP.NET Core MVC (.NET 10) ve Three.js ile geliştirilen Türkçe bir üniversite final projesi. Beş kurgusal film için seans seçebilir, 3B sinema salonunda koltukların perdeye gerçek bakış açısını ve görüş metriklerini deneyebilir, ardından QR kodlu örnek bilet üretebilirsiniz.
 
-## Çalıştırma
+## Canlı uygulama
+
+- **Canlı bağlantı (tek tıkla açılır):** [https://lumiere-sinema.flyasp.net](https://lumiere-sinema.flyasp.net)
+- **Kaynak kod deposu:** [https://github.com/Devran-akalin/lumiere-sinema](https://github.com/Devran-akalin/lumiere-sinema)
+- Ek kurulum, dosya indirme veya kullanıcı hesabı gerektirmez. Ödeme adımında **Örnek kartı doldur** düğmesini kullanabilirsiniz.
+
+## Yerel çalıştırma (isteğe bağlı)
 
 1. ZIP dosyasını bir klasöre çıkarın. .NET 10 SDK ve güncel bir WebGL tarayıcısı kullanın.
 2. Visual Studio'da `Lumiere.sln` dosyasını açın. **Lumiere** profilini seçip **Ctrl + F5** tuşlarına basın.
