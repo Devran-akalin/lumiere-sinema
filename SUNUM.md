@@ -20,6 +20,55 @@ Teslim öncesinde canlı uygulama bağlantısı bir arkadaşıma telefondan ve b
 
 - **Gözlemlenen güçlük ve geri bildirim:** Karanlık 3B sinema salonunda (özellikle ışıklar kısıldığında) sadece koyu renk farkıyla ayrılan dolu koltuklar boş koltuklardan ilk bakışta yeterince seçilemiyordu; ayrıca arkadaşım dolu koltuklarda gerçekçi oturan izleyiciler olmasının doluluğu anında göstereceğini ve salonu daha canlı kılacağını belirtti.
 - **Yapılan iyileştirme:** Dolu koltuklara 2 kadın ve 2 erkek olmak üzere dört farklı gerçekçi oturan 3B izleyici modeli (`wwwroot/audience.js`, `InstancedMesh` ile tek seferde dondurulmuş Mixamo oturma pozları) eklendi; modellerin sırtlık, minder ve zemin hizalaması koltuk ölçülerine göre ayarlandı. Ayrıca telefon ekranlarında (`≤ 480px`) yeni eklenen ses düğmesiyle üst çubukta oluşan taşma, salon içi logo sadeleştirmesiyle giderildi ve her ekranın telefonda taşmadan çalışması doğrulandı.
+- **Önce / Sonra görsel kanıt:**
+
+| Önce (sadece renk farkıyla dolu koltuklar) | Sonra (gerçekçi oturan 3B izleyiciler) |
+|---|---|
+| ![Önce: dolu koltuklar](docs/once-dolu-koltuklar.png) | ![Sonra: 3B oturan izleyiciler](docs/sonra-3b-izleyiciler.png) |
+
+## İki Farklı Senaryo Karşılaştırması (Özgün İşlevin Doğruluğu)
+
+Canlı uygulamada aynı film ve seansta farklı konumlardaki iki boş koltuk seçildiğinde hem 3B kamera konumu hem de gerçek 3B geometriden hesaplanan görüş metrikleri belirgin biçimde değişir:
+
+| Özellik | A2 (Ön yan koltuk) | F6 (Orta merkez koltuk) |
+|---|---|---|
+| Perdeye mesafe | 9,3 m | 15,2 m |
+| Dikey bakış açısı | +21° (yukarı bakış) | +5° (rahat göz hizası) |
+| Yatay perde görüşü | 75° (çok geniş/yakın) | 50° (dengeli sinematik alan) |
+| Tahmini konfor puanı | %48 | %90 |
+| Görüş değerlendirmesi | Ön Yan Açı · Ön Sahne | Sinematik Odak · Atmos Odak |
+| Bilet fiyatı | 180 TL (Standart) | 240 TL (Premium) |
+
+> **Konfor puanı nasıl hesaplanır? (`wwwroot/sightline.js`)**
+> Salonun gerçek 3B koordinatlarından (sıra yüksekliği 0,40 m, koltuk göz yüksekliği 1,295 m, perde genişliği 14 m) yatay görüş açısı (ideal ~42°), dikey bakış açısı ve merkez ekseninden sapma açısı hesaplanır; bu üç açıdaki sapmalara göre 48–99 aralığında **projeye özgü tahmini bir görüş konfor puanı** üretilir (tıbbi/bilimsel sertifikalı bir ölçüm değil, kullanıcıya karşılaştırma kolaylığı sunan geometrik bir tahmin modelidir).
+
+## Kod Hâkimiyeti: Bir Koltuk Tıklaması Kodda Nasıl İşlenir?
+
+Sunumda *"Kullanıcı bir koltuğa tıkladığında ve bilet aldığında arka planda ne oluyor?"* sorusunun adım adım akışı:
+
+1. **`wwwroot/app.js` (Uygulama durumu ve akış):** Seçilen koltuğu (`state.preview` / `state.selected`) günceller, en fazla 6 koltuk sınırını ve form alanlarını kontrol eder, alt bilgi çubuğunu ve 2B/3B görünüm geçişlerini senkronize eder.
+2. **`wwwroot/hall.js` (3B sahne ve kamera):** Three.js raycasting ile tıklanan koltuğu bulur, kamerayı yaklaşık 1,5 saniyede o koltuğun göz hizasına taşır ve perdeye odaklar.
+3. **`wwwroot/sightline.js` (Görüş analizi):** Seçilen koltuğun 3B göz koordinatı ile perdenin gerçek konumundan mesafe, dikey açı, yatay perde görüşü, tahmini konfor puanı ve akustik bölgeyi hesaplar; `app.js` sonucu **Görüş Analizi** kartına yazar.
+4. **`Controllers/CinemaController.cs` (Sunucu uç noktaları):** `/Cinema/Availability` ile seansın güncel dolu koltuklarını döner; ödeme gönderildiğinde `/Cinema/Book` isteğini anti-forgery doğrulamasıyla karşılar.
+5. **`Models/Cinema.cs` (İş mantığı, fiyat ve eşzamanlılık):** Tek sunucu sürecinde `lock (gate)` kilidi içinde seçilen koltukların hâlâ boş olduğunu kontrol eder (doluysa `409 Conflict` döner), fiyatları tarayıcıya güvenmeden sunucudaki kendi tarifesinden hesaplar, 12 TL/bilet hizmet bedelini ekler ve `App_Data/bookings.json` dosyasına kaydeder.
+
+**Diğer olası teknik sorular:**
+- **WebGL veya 3B sahne çalışmazsa ne olur?** `app.js` otomatik olarak 2B hızlı koltuk seçimi görünümüne geçer; kullanıcı rezervasyonu ve bilet oluşturmayı kesintisiz tamamlayabilir.
+- **Geçersiz işlemde ne olur?** 7. koltuk seçilmeye çalışıldığında *"En fazla 6 koltuk seçebilirsiniz."* uyarısı gösterilir; eksik/hatalı iletişim veya kart bilgilerinde alan bazlı uyarı verilir ve kullanıcı mevcut seçimi kaybetmeden devam eder.
+
+## Önerilen Canlı Sunum Akışı (4–5 Dakika)
+
+1. **0:00 – 0:30 · Problem ve amaç:** Klasik 2B sinema planında koltuktan perdenin nasıl görüneceğini bilememe sorununu ve Lumière'in çözümünü kısaca tanıtın.
+2. **0:30 – 1:15 · Film, seans ve fuaye girişi:** Ana sayfadan seans seçip fuayeye geçin; **Salona gir** ile merdiven çıkışı, kadife perde açılışı ve kesintisiz fragmanı gösterin.
+3. **1:15 – 2:30 · Özgün etkileşim (A2 vs F6):** Önce ön yan sıradan **A2** koltuğuna oturup kamerayı ve Görüş Analizi kartını (`9,3 m · +21° · %48`) gösterin; ardından **F6** koltuğuna geçip farkı (`15,2 m · +5° · %90`) karşılaştırın.
+4. **2:30 – 3:30 · Hata yönetimi, 2B plan ve bilet:** 2B planda seçim senkronizasyonunu ve 7. koltuk uyarısını gösterin; **Örnek kartı doldur** ile QR kodlu PNG bileti oluşturun.
+5. **3:30 – 5:00 · Kod akışı ve arkadaş denemesi:** `app.js → hall.js → sightline.js → CinemaController.cs → Cinema.cs` sorumluluk ayrımını ve arkadaş denemesi sonrası eklenen 3B oturan izleyicileri (Önce/Sonra) anlatın.
+
+## Yapay Zekâ Kullanımı
+
+Projenin geliştirilmesi sırasında yapay zekâ araçlarından 3B sahne animasyonları (perde açılışı, merdiven tırmanışı, projektör ışığı, Web Audio ses efektleri), `sightline.js` görüş açısı hesaplamaları, ücretsiz Sketchfab CC lisanslı 4 oturan 3B izleyici modelinin `InstancedMesh` entegrasyonu ve koltuk hizalaması, mobil üst çubuk taşma düzeltmesi ve MonsterASP.NET IIS yayın yapılandırması aşamalarında destek alınmıştır.
+
+Üretilen tüm kodlar incelenmiş, `.NET 10` ile 0 hata / 0 uyarı ile derlenmiş; A2–F6 koltuk senaryoları, 7 koltuk sınır/form hata bildirimleri, mobil ekran ölçüleri (`390×844` ve `360×740`) ve canlı bağlantı üzerinden arkadaş denemesi bizzat çalıştırılarak doğrulanmıştır.
 
 ## Referansla farklar ve kapsam
 
