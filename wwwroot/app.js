@@ -1,5 +1,5 @@
-import { poster, generateTicket } from './art.js';
-import { landscape } from './marquee.js';
+import { poster, generateTicket } from './art.js?v=2';
+import { landscape } from './marquee.js?v=2';
 import { sound } from './sound.js?v=10';
 import { analyzeSeat } from './sightline.js?v=10';
 const $ = (s) => document.querySelector(s);
@@ -22,6 +22,7 @@ const state = {
   walking: false,
   featured: 0,
   sightInfo: false,
+  trailerAudio: true,
 };
 let scene,
   building = false,
@@ -319,12 +320,22 @@ function light() {
 }
 function updateSoundButton() {
   const btnEl = $('#sound');
-  if (!btnEl) return;
-  const label = 'Sinema sesleri ' + (sound.enabled ? 'açık' : 'kapalı');
-  btnEl.innerHTML = icon(sound.enabled ? 'volumeOn' : 'volumeOff');
-  btnEl.setAttribute('aria-label', label);
-  btnEl.title = label;
-  btnEl.setAttribute('aria-pressed', sound.enabled);
+  if (btnEl) {
+    const on = state.trailerAudio;
+    const label = 'Salon ve fragman sesi ' + (on ? 'açık' : 'kapalı');
+    btnEl.innerHTML = icon(on ? 'volumeOn' : 'volumeOff');
+    btnEl.setAttribute('aria-label', label);
+    btnEl.title = label;
+    btnEl.setAttribute('aria-pressed', on);
+  }
+  const povAudioBtn = $('#pov [data-do="trailerAudio"]');
+  if (povAudioBtn) {
+    const on = state.trailerAudio;
+    povAudioBtn.title = on ? 'Fragman sesini kapat' : 'Fragman sesini aç';
+    povAudioBtn.setAttribute('aria-label', povAudioBtn.title);
+    povAudioBtn.setAttribute('aria-pressed', on);
+    povAudioBtn.innerHTML = icon(on ? 'volumeOn' : 'volumeOff');
+  }
 }
 function animateTotalText(el, from, to) {
   cancelAnimationFrame(priceAnimFrame);
@@ -421,7 +432,7 @@ function draw() {
           )
         : '';
     $('#pov').innerHTML =
-      `<div class="hint">${icon('drag')} Etrafa bakmak için sürükle ${fitBtn} ${btn('trailer', '', 'circle glass', 'hidden')}</div>` +
+      `<div class="hint">${icon('drag')} Etrafa bakmak için sürükle ${fitBtn} ${btn('trailerAudio', '', 'circle glass', '')} ${btn('trailer', '', 'circle glass', 'hidden')}</div>` +
       (state.sightInfo
         ? `<div class="glass sight-info" role="region" aria-label="Görüş puanı açıklaması">` +
           `<strong>Tahmini konfor puanı (%48–%99)</strong>` +
@@ -660,7 +671,7 @@ async function changeMode(mode, atEntrance = false, seatIndex = -1) {
           $('#intro').style.opacity = 1;
         }
         const mod = await Promise.race([
-          import('./hall.js?v=23'),
+          import('./hall.js?v=24'),
           new Promise((_, reject) => setTimeout(() => reject(Error('3B zaman aşımı')), 12000)),
         ]);
         progress(51);
@@ -679,8 +690,13 @@ async function changeMode(mode, atEntrance = false, seatIndex = -1) {
           hover,
           choose: enterSeatView,
           onPause: playbackControl,
+          onAudio: (on) => {
+            state.trailerAudio = !!on;
+            updateSoundButton();
+          },
           ready: progress,
         });
+        scene.trailer.setMuted(!state.trailerAudio);
       }
       scene.start(state.foyer, preview ? seatIndex : -1);
       if (preview) {
@@ -1058,9 +1074,17 @@ const actions = {
     notify($('#light').title);
   },
   sound: () => {
-    sound.toggle();
+    state.trailerAudio = !state.trailerAudio;
+    scene?.trailer.setMuted(!state.trailerAudio);
+    if (sound.enabled !== state.trailerAudio) sound.toggle();
     updateSoundButton();
-    notify($('#sound').title);
+    notify('Salon ve fragman sesi ' + (state.trailerAudio ? 'açık' : 'kapalı'));
+  },
+  trailerAudio: () => {
+    state.trailerAudio = !state.trailerAudio;
+    scene?.trailer.setMuted(!state.trailerAudio);
+    updateSoundButton();
+    notify('Fragman sesi ' + (state.trailerAudio ? 'açık' : 'kapalı'));
   },
   stairs: () => scene?.stairs(),
   reverse: () => scene?.reverse(),

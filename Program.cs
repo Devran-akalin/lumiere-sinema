@@ -23,6 +23,7 @@ app.UseForwardedHeaders();
 
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".webm"] = "video/webm";
+contentTypes.Mappings[".mp4"] = "video/mp4";
 contentTypes.Mappings[".glb"] = "model/gltf-binary";
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 

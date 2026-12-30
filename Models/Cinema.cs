@@ -18,11 +18,11 @@ public record Order(
 public class Cinema
 {
     public readonly Movie[] Movies = [
-        new(0, "Kızıl Yörünge", "Bilim Kurgu", 132, "13+", "Eve giden son yol, yıldızların ötesinde."),
-        new(1, "Sis Atlası", "Gizem", 108, "16+", "Her iz yeni bir sırra açılır."),
-        new(2, "Son Vapur", "Dram", 116, "7+", "Bir İstanbul akşamı, iki yabancı."),
-        new(3, "Neon Gece", "Aksiyon", 124, "16+", "Şehir uyumadan önce son bir yarış."),
-        new(4, "Ay Bahçesi", "Animasyon", 92, "Genel", "Küçük bir tohumun gökyüzüne yolculuğu.")
+        new(0, "Avengers: Doomsday", "Aksiyon · Bilim Kurgu", 162, "13+", "Çoklu evrenin kaderi tek bir hesaplaşmaya bağlı."),
+        new(1, "Örümcek-Adam: Yepyeni Bir Gün", "Aksiyon · Macera", 144, "13+", "Maskenin ardında sıfırdan başlayan yeni bir hayat."),
+        new(2, "Yıldızlararası", "Bilim Kurgu · Dram", 169, "10+", "İnsanlık Dünya’da doğdu, burada ölmek zorunda değil."),
+        new(3, "Moana 2", "Animasyon · Macera", 100, "Genel", "Okyanusun ötesinden gelen kadim çağrıya yeni bir yolculuk."),
+        new(4, "Dune: Çöl Gezegeni Bölüm İki", "Bilim Kurgu · Epik", 166, "13+", "Arrakis’in kumlarında kehanet gerçeğe dönüşüyor.")
     ];
     public const int Fee = 12;
     public readonly Seat[] Seats = (from i in Enumerable.Range(0, 9)

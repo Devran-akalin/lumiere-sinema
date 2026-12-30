@@ -1,6 +1,6 @@
 # Lumière | Sinema bilet sistemi
 
-ASP.NET Core MVC (.NET 10) ve Three.js ile geliştirilen Türkçe bir üniversite final projesi. Beş kurgusal film için seans seçebilir, 3B sinema salonunda koltukların perdeye gerçek bakış açısını ve görüş metriklerini deneyebilir, ardından QR kodlu örnek bilet üretebilirsiniz.
+ASP.NET Core MVC (.NET 10) ve Three.js ile geliştirilen Türkçe bir üniversite final projesi. Beş sinema filmi (*Avengers: Doomsday*, *Örümcek-Adam: Yepyeni Bir Gün*, *Yıldızlararası*, *Moana 2*, *Dune: Çöl Gezegeni Bölüm İki*) için seans seçebilir, 3B sinema salonunda koltukların perdeye gerçek bakış açısını, görüş metriklerini ve sesli fragman deneyimini test edebilir, ardından QR kodlu örnek bilet üretebilirsiniz.
 
 ## Canlı uygulama
 
@@ -23,11 +23,11 @@ Tarayıcıda [localhost:5187](http://localhost:5187) adresine gidin. Three.js r1
 ## Deneme akışı
 
 - Ana sayfada beş filmin afişlerini inceleyin. Film kartını veya yön oklarını kullanıp **Seans seç** düğmesine basın. Dilerseniz aşağı kaydırıp **Seans takvimi** bölümünden bir tarih seçin. İlgili filmin saatine basınca seçtiğiniz gün ve saatle rezervasyon penceresi açılır. Saatler Türkiye saatine göredir.
-- **Fuayeye geç** ile film afişi, seans panosu ve ışıklı salon kapısı açılır. **Salona gir** düğmesine veya kapıya dokunun. Kamera sağdaki alt geçitten salona girer, ışıklı merdiven boyunca yükselir, sahnedeki kadife perdeler iki yana açılır ve seçtiğiniz filmin 18 saniyelik sessiz fragmanı döngüde kesintisiz oynamaya başlar.
+- **Fuayeye geç** ile filmin afişi, seans panosu ve ışıklı salon kapısı açılır. **Salona gir** düğmesine veya kapıya dokunun. Kamera sağdaki alt geçitten salona girer, ışıklı merdiven boyunca yükselir, sahnedeki kadife perdeler iki yana açılır ve seçtiğiniz filmin 18 saniyelik sesli fragman kesiti döngüde kesintisiz oynamaya başlar.
 - Sağdaki **Merdiven görünümü** düğmesine ilk basışta kamera merdivenin başına iner; ikinci basışta ışıklı basamaklardan animasyonlu biçimde yukarı tırmanarak genel görünüme çıkar. **Fuaye** düğmesiyle kapıya, **Ana sayfa** ile film listesine dönebilirsiniz. Seansı değiştirmek için alt çubuktaki afişe tıklayın.
 - Dolu koltuklarda dört farklı gerçekçi 3B oturan izleyici yer alır. **Önizle** önerilen boş koltuğa gider; ayrıca fare boş bir koltuğun üzerindeyken göz simgesi görünür ve tıklayarak doğrudan o koltuğa oturabilirsiniz. Fare uzaklaştığında yalnızca sepetinizdeki koltuklar sarı kalır ve onay işareti taşır.
-- Koltuğa oturulduğunda alt çubukta **Görüş Analizi** kartı açılır; gerçek 3B koordinatlardan hesaplanan perdeye mesafe (`m`), dikey bakış açısı (`°`), yatay perde görüş açısı (`°`), tahmini konfor puanı (`%`) ve akustik odak bölgesi seçime göre anlık güncellenir.
-- Salonu sürükleyerek döndürün, sağdaki kamera düğmeleriyle ön/arka görünüm arasında geçiş yapın, tekerlekle veya iki parmakla yakınlaşın. Üst çubuktaki güneş/ay simgesiyle salon ışıklarını kısabilir, hoparlör simgesiyle isteğe bağlı sinema ses efektlerini açıp kapatabilirsiniz.
+- Koltuğa oturulduğunda fragman sesi ortam düzeyinden sinema düzeyine yükselir ve alt çubukta **Görüş Analizi** kartı açılır; gerçek 3B koordinatlardan hesaplanan perdeye mesafe (`m`), dikey bakış açısı (`°`), yatay perde görüş açısı (`°`), tahmini konfor puanı (`%`, yanındaki **?** düğmesiyle hesaplama açıklaması) ve akustik odak bölgesi seçime göre anlık güncellenir. Ön sıralarda (A–C) isteğe bağlı **Perdeyi sığdır / Gerçek açı** geçişi kullanılabilir.
+- Salonu sürükleyerek döndürün, sağdaki kamera düğmeleriyle ön/arka görünüm arasında geçiş yapın, tekerlekle veya iki parmakla yakınlaşın. Üst çubuktaki güneş/ay simgesiyle salon ışıklarını kısabilir, hoparlör simgesiyle (veya koltuk içi ses düğmesiyle) fragman ve sinema seslerini tek tıkla açıp kapatabilirsiniz.
 - Fragmanı duraklatma düğmesiyle kontrol edebilirsiniz; genel görünüme dönüldüğünde veya yan koltuğa geçildiğinde fragman kesintisiz devam eder. Cihazınızda hareket azaltma açıksa oynat düğmesine basarak başlatın. Koltukta sürükleyerek çevreye bakın, yön tuşlarıyla komşu boş koltuklara geçin, **Esc** ile salona dönün. **Seç** koltuğu sepete ekler (en fazla 6 koltuk seçilebilir; 7. koltuk denemesinde uyarı gösterilir ve mevcut seçimle devam edilebilir).
 - **2B** planında **3B’de otur** açıkken boş bir koltuğa dokununca kamera doğrudan o koltuğun göz hizasına iner. **2B plana dön** veya **Esc** ile sepeti değiştirmeden plana dönebilirsiniz. **Hızlı seç** ile 2B plandan ayrılmadan koltuk ekleyip çıkarabilirsiniz. 3B/WebGL yüklenemezse sistem otomatik olarak 2B hızlı seçime geçer.
 - **Devam et** ile özeti açın. İletişim alanlarında örnek olarak `Deniz Örnek`, `deniz@example.com` ve `05551234567` kullanabilirsiniz. **Örnek kartı doldur** düğmesine basın (gerçek kart bilgisi girmeyin).
@@ -55,7 +55,8 @@ Projenin geliştirilme sürecinde yapay zekâ araçlarından aşağıdaki alanla
 - 3B sinema salonu sahnesine animasyonların (perde açılışı, merdiven tırmanışı, projektör ışık hüzmesi, koltuk geçişleri) ve isteğe bağlı Web Audio ses efektlerinin eklenmesi,
 - `wwwroot/sightline.js` dosyasında 3B koordinatlara dayalı görüş açısı ve tahmini konfor metriği hesaplamasının geliştirilmesi,
 - Dolu koltuklara ücretsiz Sketchfab CC lisanslı 4 oturan 3B izleyici modelinin (`wwwroot/models/woman1.glb`, `woman2.glb`, `man1.glb`, `man2.glb` — `InstancedMesh`) entegrasyonu ve koltuk hizalamasının düzeltilmesi,
-- Mobil ekran (390×844 ve 360×740) üst çubuk taşma hatasının giderilmesi ve MonsterASP.NET IIS yayın yapılandırması (`Program.cs`, `web.config`).
+- **İçerik ve medya optimizasyonu:** Eğitim amaçlı ticari olmayan bu final projesinde 5 filmin resmi afişleri (`wwwroot/posters/`), 16:9 kapak görselleri (`wwwroot/backdrops/`) ve H.264 + AAC ile optimize edilmiş 18 saniyelik sesli fragman kesitleri (`wwwroot/trailers/0.mp4`–`4.mp4`, toplam ~13 MB) entegre edilmiştir.
+- Mobil ekran (dikey `390×844`, `320×568` ve yatay `844×390`) düzeni, mobil giriş animasyonu hizalaması ve MonsterASP.NET IIS yayın yapılandırması (`Program.cs`, `web.config`).
 
 **Kontrol ve doğrulama süreci:** Üretilen tüm kodlar incelenmiş, proje .NET 10 SDK ile 0 hata ve 0 uyarı ile derlenmiştir. Yerel ve canlı ortamda A2–F6 koltuk karşılaştırması, 7 koltuk sınır ve eksik form hata bildirimleri, mobil görünüm taşma kontrolleri, örnek ödeme ile PNG bilet üretimi ve arkadaş kullanıcı denemesi bizzat çalıştırılarak doğrulanmıştır.
 
@@ -70,12 +71,13 @@ Projenin geliştirilme sürecinde yapay zekâ araçlarından aşağıdaki alanla
 | wwwroot/hall.js | 3B salon, koltuklar, aydınlatma, kamera ve perde |
 | wwwroot/auditorium.js | Tavan, kumaş kıvrımları, sahne çerçevesi, hoparlörler ve perde ışığı |
 | wwwroot/app.js | Arayüz durumu, sepet, 2B plan ve deneme ödemesi |
-| wwwroot/marquee.js | Ana sayfadaki film manzaraları |
+| wwwroot/marquee.js | Ana sayfadaki 16:9 film kapak görselleri (`wwwroot/backdrops/`) |
 | wwwroot/entrance.js | Fuaye, seans panosu ve hareketli kapılar |
 | wwwroot/upholstery.js | Kavisli koltuk geometrisi ve deri yansımaları |
-| wwwroot/trailer.js | Three.js VideoTexture ile perdede oynatma, duraklatma ve kaynakların serbest bırakılması |
-| wwwroot/trailers/ | Film kimliğine göre 0.webm ile 4.webm arasında beş özgün VP8 videosu |
-| wwwroot/art.js | Prosedürel afişler, QR kodu ve PNG bilet |
+| wwwroot/trailer.js | Three.js VideoTexture ile perdede sesli MP4 fragman oynatma, mekânsal ses düzeyi, duraklatma ve yedek perde |
+| wwwroot/trailers/ | Film kimliğine göre `0.mp4`–`4.mp4` arasında beş adet 18 saniyelik sesli cinemascope (`1280×520`) fragman kesiti |
+| wwwroot/posters/ & backdrops/ | Beş film için optimize edilmiş HD afiş ve 16:9 sahne kapak görselleri |
+| wwwroot/art.js | Film afiş yolları, QR kodu ve PNG bilet üretimi |
 | wwwroot/audience.js | Dolu koltuklara 4 gerçekçi 3B oturan izleyici (`InstancedMesh` + Mixamo oturma pozu) |
 | wwwroot/models/ | Dolu koltuklarda kullanılan 4 adet ücretsiz Sketchfab oturan izleyici `.glb` modeli |
 | wwwroot/sightline.js | Gerçek 3B geometriden görüş açısı ve konfor analizi |

@@ -1388,14 +1388,14 @@ body.landing:has(dialog[open]) {
 }
 .still {
   border-radius: 13px;
-  aspect-ratio: 2;
+  aspect-ratio: 16 / 9;
   box-shadow: inset 0 0 0 1px #ffffff24;
-  background-size: 132% auto;
-  background-position: 94% 42%;
+  background-size: cover;
+  background-position: center;
   transition:
     transform 0.35s,
     filter 0.35s;
-  filter: brightness(0.77);
+  filter: brightness(0.84);
   background-color: #2b2324;
 }
 .cover:hover .still,
@@ -1611,9 +1611,9 @@ body.landing:has(dialog[open]) {
     scroll-snap-align: center;
   }
   .still {
-    aspect-ratio: 1.65;
-    background-size: 151% auto;
-    background-position: 91% 40%;
+    aspect-ratio: 16 / 9;
+    background-size: cover;
+    background-position: center;
   }
   #slide {
     display: none;
@@ -1786,7 +1786,8 @@ body.landing:has(dialog[open]) {
 .grid button.pop {
   animation: seatPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#sound[aria-pressed='true'] {
+#sound[aria-pressed='true'],
+#pov [data-do='trailerAudio'][aria-pressed='true'] {
   color: #ffd78a;
   border-color: #f5b30188;
   box-shadow:

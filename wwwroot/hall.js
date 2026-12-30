@@ -3,7 +3,7 @@ import { upholstered, leatherFinish, backShell, stitchedLeather } from './uphols
 import { buildEntrance } from './entrance.js?v=9';
 import { dressRoom } from './auditorium.js?v=10';
 import { buildAudience } from './audience.js?v=22';
-import { trailerPlayer } from './trailer.js?v=8';
+import { trailerPlayer } from './trailer.js?v=9';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -215,6 +215,7 @@ export function buildHall({
   onDoor,
   onEnter,
   onPause,
+  onAudio,
   onCurtainOpen,
 }) {
   const scene = new T.Scene(),
@@ -404,7 +405,7 @@ export function buildHall({
     movie,
   });
   const screenMat = basic(0xffffff, { map: projection.texture });
-  const trailer = trailerPlayer(movie, screenMat, projection, reduced, onPause);
+  const trailer = trailerPlayer(movie, screenMat, projection, reduced, onPause, onAudio);
   function syncVisibility() {
     trailer.suspend(document.hidden || !!document.querySelector('dialog[open]'));
   }
@@ -855,7 +856,7 @@ export function buildHall({
     startTrailer(now);
     onCurtainOpen?.();
   }
-  const projectorTint = new T.Color([0xffa185, 0x9edaf4, 0xffb985, 0xff84bf, 0x98ecdb][movie.id]);
+  const projectorTint = new T.Color([0x6ee7b7, 0xff6b72, 0x93d5ff, 0x5be3d4, 0xffa85c][movie.id]);
   const lampColor = rim.color.clone();
   function lighting(on) {
     targetLight = on ? 1 : 0;
@@ -1246,6 +1247,7 @@ export function buildHall({
     drift = false;
     fitWide = false;
     current = i;
+    trailer.setInSeat(true);
     const end = coords[i].clone().add(new V(0, 1.295, -0.066));
     const target = new V(0, 4.23, -12.5);
     // Sliding to another seat keeps the same playhead and pause preference.
@@ -1267,6 +1269,7 @@ export function buildHall({
   function exitSeatView(reset = false) {
     current = -1;
     fitWide = false;
+    trailer.setInSeat(false);
     if (reset) aisle = false;
     el.style.cursor = 'grab';
     const p = !reset && pose ? pose : { pos: home, target: aim, fov: viewFov };
