@@ -21,6 +21,7 @@ const state = {
   foyer: false,
   walking: false,
   featured: 0,
+  sightInfo: false,
 };
 let scene,
   building = false,
@@ -30,6 +31,7 @@ let scene,
   activeTicket,
   history = [],
   loaded = false,
+  contactDraft = { person: '', email: '', phone: '' },
   lastTotal = 0,
   lastCartCount = 0,
   lastPanel = '',
@@ -68,6 +70,8 @@ const paths = {
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   volumeOn: 'M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
   volumeOff: 'M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6',
+  info: 'M12 16v-4m0-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
 };
 const icon = (k) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
@@ -101,6 +105,7 @@ function navigation() {
   const { home, foyer, walking, mode } = state;
   document.body.classList.toggle('landing', home);
   document.body.classList.toggle('lobby', foyer);
+  document.body.classList.toggle('map-mode', !home && mode === '2d' && state.view < 0);
   $('#home').hidden = !home;
   $('#stage').hidden = home;
   $('#switch').hidden = home || walking;
@@ -148,6 +153,9 @@ function feature(id, scroll = false) {
     '</b></div><p>' +
     m.tagline +
     '</p>' +
+    '<div class="value-prop">' +
+    icon('eye') +
+    '<span>Koltuğunu seç, perdeyi bilet almadan önce o koltuktan 3B gör.</span></div>' +
     '<div class="line feature-actions">' +
     btn('movie:' + m.id, 'Seans seç ' + icon('right'), 'primary') +
     btn('schedule', 'Seans takvimi ' + icon('down'), 'jump') +
@@ -224,6 +232,8 @@ function homePage() {
   state.foyer = false;
   state.view = -1;
   state.hover = -1;
+  state.sightInfo = false;
+  contactDraft = { person: '', email: '', phone: '' };
   navigation();
   $('#home').innerHTML =
     '<div id="showcase" tabindex="-1"><div id="hero"></div><div id="feature"></div><section id="library"><div class="row"><h2>Vizyondaki filmler</h2><div class="line"><small id="slide"></small>' +
@@ -361,9 +371,10 @@ function draw() {
   $('#light').hidden = mode === '2d';
   for (let b of document.querySelectorAll('#switch button'))
     b.setAttribute('aria-pressed', b.dataset.do === mode);
-  $('#legend').innerHTML = ['Standart 180 TL', 'Premium 240 TL', 'VIP 320 TL', 'Dolu', 'Seçili']
-    .map((v, i) => `<span><i class="swatch ${['r0', 'r1', 'r2', 'taken', 'chosen'][i]}"></i>${v}</span>`)
-    .join('');
+  $('#legend').innerHTML =
+    ['Standart 180 TL', 'Premium 240 TL', 'VIP 320 TL', 'Dolu', 'Seçili']
+      .map((v, i) => `<span><i class="swatch ${['r0', 'r1', 'r2', 'taken', 'chosen'][i]}"></i>${v}</span>`)
+      .join('') + `<span class="legend-fee">+${fee} TL hizmet bedeli / bilet</span>`;
   $('#bar').innerHTML =
     btn(
       'movies',
@@ -386,7 +397,9 @@ function draw() {
       ? btn('summary', 'Devam et ' + icon('right'), 'primary')
       : mode === '3d'
         ? btn('preview', 'Önizle ' + icon('eye'), 'primary')
-        : btn('sessions', 'Seans seç', 'primary'));
+        : show
+          ? btn('pickSeatHint', 'Plandan koltuk seç', 'secondary')
+          : btn('sessions', 'Seans seç', 'primary'));
   if (count && (count !== lastCartCount || newTotal !== lastTotal) && panelNow === 'overview') {
     const sumBtn = $('#bar .summary');
     if (sumBtn) {
@@ -397,10 +410,32 @@ function draw() {
   if (s) {
     const sight = analyzeSeat(s);
     const neckLabel = (sight.neckAngle > 0 ? '+' : '') + sight.neckAngle + '°';
+    const wideActive = !!scene?.fitWide;
+    const fitBtn =
+      s.row <= 2
+        ? btn(
+            'fitScreen',
+            icon('expand') + (wideActive ? 'Gerçek açı' : 'Perdeyi sığdır'),
+            'fit-toggle glass',
+            `aria-pressed="${wideActive}" title="${wideActive ? 'Gerçek koltuk açısına dön' : 'Perdeyi kadraja sığdır'}"`,
+          )
+        : '';
     $('#pov').innerHTML =
-      `<div class="hint">${icon('drag')} Sürükle ve etrafına bak ${btn('trailer', '', 'circle glass', 'hidden')}</div>` +
+      `<div class="hint">${icon('drag')} Etrafa bakmak için sürükle ${fitBtn} ${btn('trailer', '', 'circle glass', 'hidden')}</div>` +
+      (state.sightInfo
+        ? `<div class="glass sight-info" role="region" aria-label="Görüş puanı açıklaması">` +
+          `<strong>Tahmini konfor puanı (%48–%99)</strong>` +
+          `<p>Seçili koltuğun gerçek 3B göz konumundan hesaplanır: <b>yatay perde görüşü</b> (ideal ~42°), <b>dikey bakış açısı</b> (≤6° rahat) ve <b>merkez eksenden sapma</b> arttıkça puan düşer.</p>` +
+          `</div>`
+        : '') +
       `<div class="glass sight-card" aria-label="Koltuk görüş analizi">` +
       `<span class="sight-badge tone-${sight.tone}">${sight.label} · %${sight.score}</span>` +
+      btn(
+        'sightInfo',
+        icon('info'),
+        'sight-help',
+        `aria-label="Bu puan nasıl hesaplanıyor?" aria-expanded="${state.sightInfo}" title="Bu puan nasıl hesaplanıyor?"`,
+      ) +
       `<div class="sight-metrics">` +
       `<span>Mesafe <b>${sight.distance} m</b></span><i class="sight-dot"></i>` +
       `<span>Bakış açısı <b>${neckLabel}</b></span><i class="sight-dot"></i>` +
@@ -409,7 +444,7 @@ function draw() {
       `</div></div>` +
       `<div class="glass povbar">` +
       btn('out', icon('grid') + (state.fromMap ? '2B plana dön' : 'Genel görünüm'), 'secondary') +
-      `<div class="line">${btn('left', icon('prev'), 'arrow', 'aria-label="Önceki koltuk"')}<div class="seatText">Sıra ${s.id[0]} · Koltuk ${s.col + 1}<small>${s.category} · ${tl(s.price)}</small></div>${btn('right', icon('next'), 'arrow', 'aria-label="Sonraki koltuk"')}</div>` +
+      `<div class="line">${btn('left', icon('prev'), 'arrow', 'aria-label="Önceki koltuk"')}<div class="seatText">Sıra ${s.id[0]} · Koltuk ${s.col + 1}<small>${s.category} · ${tl(s.price)} (+${fee} TL)</small></div>${btn('right', icon('next'), 'arrow', 'aria-label="Sonraki koltuk"')}</div>` +
       btn('select', cart.includes(s.id) ? 'Seçimi kaldır' : icon('plus') + ' Seç', 'primary') +
       '</div>';
     playbackControl(scene?.trailer.paused);
@@ -494,11 +529,13 @@ function enterSeatView(i) {
   hover(-1);
   sound.swoosh();
   state.view = i;
+  state.sightInfo = false;
   scene.enterSeatView(i);
   draw();
 }
 function exitSeatView() {
   if (state.view < 0) return;
+  state.sightInfo = false;
   if (state.fromMap) return changeMode('2d');
   sound.swoosh();
   state.view = -1;
@@ -523,8 +560,10 @@ function toggleSeat(id) {
   const { cart, taken } = state;
   if (taken.has(id) || !loaded) return false;
   let added = false;
-  if (cart.includes(id)) cart.splice(cart.indexOf(id), 1);
-  else if (cart.length < 6) {
+  if (cart.includes(id)) {
+    cart.splice(cart.indexOf(id), 1);
+    if (!cart.length) contactDraft = { person: '', email: '', phone: '' };
+  } else if (cart.length < 6) {
     cart.push(id);
     added = true;
   } else {
@@ -621,7 +660,7 @@ async function changeMode(mode, atEntrance = false, seatIndex = -1) {
           $('#intro').style.opacity = 1;
         }
         const mod = await Promise.race([
-          import('./hall.js?v=22'),
+          import('./hall.js?v=23'),
           new Promise((_, reject) => setTimeout(() => reject(Error('3B zaman aşımı')), 12000)),
         ]);
         progress(51);
@@ -696,6 +735,8 @@ function showtimes() {
   const m = movies[draft.movie],
     options = shows.filter((s) => s.movie === m.id);
   const days = [...new Set(options.map((s) => s.day))];
+  const months = [...new Set(days.map((d) => date({ day: d }, { month: 'long', year: 'numeric' })))];
+  const multiMonth = months.length > 1;
   const changed = state.cart.length && draft.id !== state.show.id;
   modal(
     'Seans seç',
@@ -706,13 +747,14 @@ function showtimes() {
         icon('down'),
       'entry',
     ) +
-      `<div class="section">${date(draft, { month: 'long', year: 'numeric' })}</div><div class="dates">` +
+      `<div class="section">${multiMonth ? months.join(' – ') : months[0]}</div><div class="dates">` +
       days
         .map((day) =>
           btn(
             'day:' + day,
-            `<b>${day.slice(-2)}</b>${date({ day }, { weekday: 'short' })}`,
-            'choice' + (day === draft.day ? ' active' : ''),
+            (multiMonth ? `<em class="day-month">${date({ day }, { month: 'short' })}</em>` : '') +
+              `<b>${day.slice(-2)}</b><span>${date({ day }, { weekday: 'short' })}</span>`,
+            'choice' + (day === draft.day ? ' active' : '') + (multiMonth ? ' has-month' : ''),
             'aria-label="' + date({ day }) + '"',
           ),
         )
@@ -734,7 +776,10 @@ async function applyShow() {
   busy = true;
   try {
     const taken = await availability(draft);
-    if (state.show.id !== draft.id) state.cart = [];
+    if (state.show.id !== draft.id) {
+      state.cart = [];
+      contactDraft = { person: '', email: '', phone: '' };
+    }
     state.show = draft;
     state.taken = taken;
     state.cart = state.cart.filter((id) => !taken.has(id));
@@ -807,6 +852,14 @@ function checkout() {
     </form></div>`,
     true,
   );
+  $('#person').value = contactDraft.person;
+  $('#email').value = contactDraft.email;
+  $('#phone').value = contactDraft.phone;
+  for (const field of ['person', 'email', 'phone']) {
+    $('#' + field).addEventListener('input', (e) => {
+      contactDraft[field] = e.target.value;
+    });
+  }
   $('#expiry').oninput = (e) => {
     const v = e.target.value.replace(/\D/g, '').slice(0, 4);
     e.target.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
@@ -871,6 +924,7 @@ async function book(e) {
     const ticket = await response.json();
     ticket.seats.forEach((id) => state.taken.add(id));
     state.cart = [];
+    contactDraft = { person: '', email: '', phone: '' };
     draw();
     confirmation(ticket, true);
   } catch {
@@ -1014,6 +1068,19 @@ const actions = {
   minus: () => scene?.zoom(-1),
   reset: () => scene?.exitSeatView(true),
   preview: () => enterSeatView(suggested()),
+  pickSeatHint: () => {
+    notify('Plandan boş bir koltuğa dokunun.');
+    const first = seats.find((_, i) => available(i));
+    if (first) focusMapSeat(first.id);
+  },
+  sightInfo: () => {
+    state.sightInfo = !state.sightInfo;
+    draw();
+  },
+  fitScreen: () => {
+    scene?.toggleFitScreen();
+    draw();
+  },
   trailer: () => scene?.trailer.toggle(),
   out: exitSeatView,
   left: () => neighbor(-1),

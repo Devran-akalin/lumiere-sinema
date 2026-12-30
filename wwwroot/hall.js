@@ -899,6 +899,7 @@ export function buildHall({
   let yaw = 0,
     pitch = 0,
     fov = 55,
+    fitWide = false,
     home,
     aim,
     viewFov = 55;
@@ -1099,7 +1100,11 @@ export function buildHall({
           z + 13.8 * climb,
         )
         .lerp(home, lift);
-      const heading = turn * Math.atan2(target.x - eye.x, -(target.z - eye.z));
+      // Always turn clockwise (right) into the hall toward the stairs — identical on mobile and desktop.
+      const walkTargetX = -5.68;
+      let turnAngle = Math.atan2(walkTargetX - eye.x, -(target.z - eye.z));
+      if (turnAngle < 0) turnAngle += Math.PI * 2;
+      const heading = turn * turnAngle;
       const look = camera.position
         .clone()
         .add(new V(Math.sin(heading) * 11, turn * 1.22, -Math.cos(heading) * 11));
@@ -1239,6 +1244,7 @@ export function buildHall({
     if (first && !flight)
       pose = { pos: camera.position.clone(), target: orbit.target.clone(), fov: camera.fov };
     drift = false;
+    fitWide = false;
     current = i;
     const end = coords[i].clone().add(new V(0, 1.295, -0.066));
     const target = new V(0, 4.23, -12.5);
@@ -1260,6 +1266,7 @@ export function buildHall({
   }
   function exitSeatView(reset = false) {
     current = -1;
+    fitWide = false;
     if (reset) aisle = false;
     el.style.cursor = 'grab';
     const p = !reset && pose ? pose : { pos: home, target: aim, fov: viewFov };
@@ -1291,6 +1298,14 @@ export function buildHall({
 
     flyCameraTo(frontPosition(), target, viewFov + 2, 1380, () => (orbit.enabled = true), 6);
     flight.orbitCenter = target;
+  }
+  function toggleFitScreen() {
+    if (current < 0 || flight) return false;
+    fitWide = !fitWide;
+    const targetFov = fitWide ? clamp(fov + 22, 86, 108) : fov;
+    camera.fov = targetFov;
+    camera.updateProjectionMatrix();
+    return fitWide;
   }
   function zoom(dir) {
     if (flight || stairClimb) return;
@@ -1453,6 +1468,10 @@ export function buildHall({
     lighting,
     enterSeatView,
     exitSeatView,
+    toggleFitScreen,
+    get fitWide() {
+      return fitWide;
+    },
     reverse,
     zoom,
     project,
