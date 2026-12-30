@@ -2,6 +2,7 @@ import * as T from 'three';
 import { upholstered, leatherFinish, backShell, stitchedLeather } from './upholstery.js?v=3';
 import { buildEntrance } from './entrance.js?v=9';
 import { dressRoom } from './auditorium.js?v=10';
+import { buildAudience } from './audience.js?v=22';
 import { trailerPlayer } from './trailer.js?v=8';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -678,6 +679,7 @@ export function buildHall({
   const cutoff = new T.Plane(new V(0, 0, -1), 60);
   for (const obj of scene.children)
     if (obj.isMesh && obj.material && !obj.material.isShaderMaterial) obj.material.clippingPlanes = [cutoff];
+  const audience = buildAudience({ scene, seats, coords, movie, cutoff });
   ready(73);
   const color = new T.Color();
   const seatCurrent = Array.from({ length: n }, () => new T.Color(0x811c20));
@@ -698,6 +700,7 @@ export function buildHall({
   }
 
   function recolor(taken, chosen, focus) {
+    audience.setTaken(taken, reduced.matches);
     seats.forEach((s, i) => {
       const hot = chosen.includes(s.id) || s.id === focus;
       seatHot[i] = hot ? 1 : 0;
@@ -879,6 +882,7 @@ export function buildHall({
     bulbs.inst.material.color.setScalar(0.14 + 0.86 * level);
     screenMat.color.setScalar(1 - 0.11 * level * (1 - film));
     roomLights(house, film, pulse, now, reduced.matches, lobby, curtainReveal);
+    audience.update(now, Math.min(0.05, dt / 1000), house, film, pulse, reduced.matches);
   }
   let pose = null,
     flight = null,
@@ -1416,6 +1420,7 @@ export function buildHall({
   }
   function dispose() {
     disposed = true;
+    audience.dispose();
     document.removeEventListener('visibilitychange', syncVisibility);
     trailer.dispose();
     renderer.setAnimationLoop(null);

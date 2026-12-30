@@ -49,6 +49,8 @@ Tarayıcıda [localhost:5187](http://localhost:5187) adresine gidin. Three.js r1
 | wwwroot/trailer.js | Three.js VideoTexture ile perdede oynatma, duraklatma ve kaynakların serbest bırakılması |
 | wwwroot/trailers/ | Film kimliğine göre 0.webm ile 4.webm arasında beş özgün VP8 videosu |
 | wwwroot/art.js | Prosedürel afişler, QR kodu ve PNG bilet |
+| wwwroot/audience.js | Dolu koltuklara 4 gerçekçi 3B oturan izleyici (`InstancedMesh` + Mixamo oturma pozu) |
+| wwwroot/models/ | Dolu koltuklarda kullanılan 4 adet ücretsiz Sketchfab oturan izleyici `.glb` modeli |
 | wwwroot/sightline.js | Gerçek 3B geometriden görüş açısı ve konfor analizi |
 | wwwroot/sound.js | Web Audio API ile harici dosya gerektirmeyen isteğe bağlı sinema ses efektleri |
 | wwwroot/cinema.css | Duyarlı yerleşim, cam paneller, mikro-animasyonlar ve hareket tercihleri |

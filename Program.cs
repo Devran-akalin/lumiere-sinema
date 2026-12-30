@@ -23,6 +23,7 @@ app.UseForwardedHeaders();
 
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".webm"] = "video/webm";
+contentTypes.Mappings[".glb"] = "model/gltf-binary";
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 
 app.MapControllerRoute("default", "{controller=Cinema}/{action=Index}");

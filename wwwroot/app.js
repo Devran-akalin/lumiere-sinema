@@ -621,7 +621,7 @@ async function changeMode(mode, atEntrance = false, seatIndex = -1) {
           $('#intro').style.opacity = 1;
         }
         const mod = await Promise.race([
-          import('./hall.js?v=11'),
+          import('./hall.js?v=22'),
           new Promise((_, reject) => setTimeout(() => reject(Error('3B zaman aşımı')), 12000)),
         ]);
         progress(51);
