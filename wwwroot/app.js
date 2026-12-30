@@ -1,6 +1,6 @@
 import { poster, generateTicket } from './art.js?v=2';
 import { landscape } from './marquee.js?v=2';
-import { sound } from './sound.js?v=10';
+import { sound } from './sound.js?v=11';
 import { analyzeSeat } from './sightline.js?v=10';
 const $ = (s) => document.querySelector(s);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,6 +23,8 @@ const state = {
   featured: 0,
   sightInfo: false,
   trailerAudio: true,
+  volume: 62,
+  volOpen: false,
 };
 let scene,
   building = false,
@@ -110,7 +112,9 @@ function navigation() {
   $('#home').hidden = !home;
   $('#stage').hidden = home;
   $('#switch').hidden = home || walking;
-  $('#sound').hidden = home || walking;
+  $('#soundWrap').hidden = home || walking;
+  if (home || walking) state.volOpen = false;
+  $('#volPop').hidden = !state.volOpen;
   $('#light').hidden = home || foyer || mode === '2d';
   $('nav [data-do=home]').hidden = home || walking;
   $('nav [data-do=foyer]').hidden = home || foyer || mode === '2d';
@@ -319,19 +323,31 @@ function light() {
   scene?.lighting(state.light);
 }
 function updateSoundButton() {
+  const on = state.trailerAudio && state.volume > 0;
+  const pct = on ? state.volume : 0;
   const btnEl = $('#sound');
   if (btnEl) {
-    const on = state.trailerAudio;
-    const label = 'Salon ve fragman sesi ' + (on ? 'açık' : 'kapalı');
+    const label = 'Fragman sesi ' + (on ? '%' + pct : 'kapalı');
     btnEl.innerHTML = icon(on ? 'volumeOn' : 'volumeOff');
     btnEl.setAttribute('aria-label', label);
     btnEl.title = label;
     btnEl.setAttribute('aria-pressed', on);
   }
+  const volMute = $('#volMute');
+  if (volMute) {
+    volMute.innerHTML = icon(on ? 'volumeOn' : 'volumeOff');
+    volMute.setAttribute('aria-label', on ? 'Fragman sesini kapat' : 'Fragman sesini aç');
+    volMute.title = on ? 'Fragman sesini kapat' : 'Fragman sesini aç';
+  }
+  const volRange = $('#volRange');
+  if (volRange && Number(volRange.value) !== pct) volRange.value = String(pct);
+  const volVal = $('#volVal');
+  if (volVal) volVal.textContent = '%' + pct;
+  const volPop = $('#volPop');
+  if (volPop) volPop.hidden = !state.volOpen;
   const povAudioBtn = $('#pov [data-do="trailerAudio"]');
   if (povAudioBtn) {
-    const on = state.trailerAudio;
-    povAudioBtn.title = on ? 'Fragman sesini kapat' : 'Fragman sesini aç';
+    povAudioBtn.title = on ? 'Fragman sesini kapat (%' + pct + ')' : 'Fragman sesini aç';
     povAudioBtn.setAttribute('aria-label', povAudioBtn.title);
     povAudioBtn.setAttribute('aria-pressed', on);
     povAudioBtn.innerHTML = icon(on ? 'volumeOn' : 'volumeOff');
@@ -671,7 +687,7 @@ async function changeMode(mode, atEntrance = false, seatIndex = -1) {
           $('#intro').style.opacity = 1;
         }
         const mod = await Promise.race([
-          import('./hall.js?v=24'),
+          import('./hall.js?v=25'),
           new Promise((_, reject) => setTimeout(() => reject(Error('3B zaman aşımı')), 12000)),
         ]);
         progress(51);
@@ -696,6 +712,7 @@ async function changeMode(mode, atEntrance = false, seatIndex = -1) {
           },
           ready: progress,
         });
+        scene.trailer.setVolume(state.volume / 100);
         scene.trailer.setMuted(!state.trailerAudio);
       }
       scene.start(state.foyer, preview ? seatIndex : -1);
@@ -1074,17 +1091,34 @@ const actions = {
     notify($('#light').title);
   },
   sound: () => {
-    state.trailerAudio = !state.trailerAudio;
-    scene?.trailer.setMuted(!state.trailerAudio);
-    if (sound.enabled !== state.trailerAudio) sound.toggle();
+    state.volOpen = !state.volOpen;
     updateSoundButton();
-    notify('Salon ve fragman sesi ' + (state.trailerAudio ? 'açık' : 'kapalı'));
+  },
+  soundMute: () => {
+    if (state.trailerAudio && state.volume > 0) {
+      state.trailerAudio = false;
+      scene?.trailer.setMuted(true);
+    } else {
+      if (state.volume <= 0) state.volume = 62;
+      state.trailerAudio = true;
+      scene?.trailer.setVolume(state.volume / 100);
+      scene?.trailer.setMuted(false);
+    }
+    updateSoundButton();
+    notify('Fragman sesi ' + (state.trailerAudio ? '%' + state.volume : 'kapalı'));
   },
   trailerAudio: () => {
-    state.trailerAudio = !state.trailerAudio;
-    scene?.trailer.setMuted(!state.trailerAudio);
+    if (state.trailerAudio && state.volume > 0) {
+      state.trailerAudio = false;
+      scene?.trailer.setMuted(true);
+    } else {
+      if (state.volume <= 0) state.volume = 62;
+      state.trailerAudio = true;
+      scene?.trailer.setVolume(state.volume / 100);
+      scene?.trailer.setMuted(false);
+    }
     updateSoundButton();
-    notify('Fragman sesi ' + (state.trailerAudio ? 'açık' : 'kapalı'));
+    notify('Fragman sesi ' + (state.trailerAudio ? '%' + state.volume : 'kapalı'));
   },
   stairs: () => scene?.stairs(),
   reverse: () => scene?.reverse(),
@@ -1127,10 +1161,21 @@ const actions = {
   },
 };
 document.addEventListener('click', (e) => {
+  if (state.volOpen && !e.target.closest('#soundWrap')) {
+    state.volOpen = false;
+    updateSoundButton();
+  }
   const b = e.target.closest('button[data-do]');
   if (!b || busy || !loaded || building) return;
   const [key, ...args] = b.dataset.do.split(':');
   actions[key]?.(args.join(':'));
+});
+$('#volRange')?.addEventListener('input', (e) => {
+  const v = Number(e.target.value);
+  state.volume = v;
+  state.trailerAudio = v > 0;
+  scene?.trailer.setVolume(v / 100);
+  updateSoundButton();
 });
 document.addEventListener('pointerover', (e) => {
   if (state.foyer && e.target.closest('button[data-do="walk"]')) scene?.setDoorPeek(true);

@@ -3,7 +3,7 @@ import { upholstered, leatherFinish, backShell, stitchedLeather } from './uphols
 import { buildEntrance } from './entrance.js?v=9';
 import { dressRoom } from './auditorium.js?v=10';
 import { buildAudience } from './audience.js?v=22';
-import { trailerPlayer } from './trailer.js?v=9';
+import { trailerPlayer } from './trailer.js?v=10';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 

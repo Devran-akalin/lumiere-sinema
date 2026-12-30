@@ -1,7 +1,7 @@
 // Minimal procedural cinema sound effects via Web Audio API.
-// Starts muted by default; never requires external audio files.
+// Always enabled; unlocks automatically on the first user gesture.
 let ctx = null;
-let on = false;
+let on = true;
 let lastHover = 0;
 
 function audio() {

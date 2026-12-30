@@ -11,7 +11,7 @@
 <link rel="shortcut icon" href="/favicon.ico?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;display=swap">
-<link rel="stylesheet" href="/cinema.css?v=14">
+<link rel="stylesheet" href="/cinema.css?v=15">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
@@ -29,7 +29,14 @@
   <div class="identity"><div class="brand"><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M21 35 17 2h8zM17 35 6 6l7-2zM25 35 36 6l-7-2zM13 35 0 16l5-4zM29 35l13-19-5-4z"/></svg>Lumière</div><span class="divide"></span><div id="room"></div></div>
   <nav>
     <button data-do="tickets" class="quiet" aria-label="Biletlerim"><i data-icon="ticket"></i><span>Biletlerim</span></button>
-    <button data-do="sound" class="circle glass" id="sound" aria-label="Sinema sesleri kapalı" aria-pressed="false" title="Sinema sesleri kapalı"></button>
+    <div class="sound-wrap" id="soundWrap" hidden>
+      <button data-do="sound" class="circle glass" id="sound" aria-label="Fragman sesi açık" aria-pressed="true" title="Fragman sesi"></button>
+      <div class="vol-pop glass" id="volPop" hidden role="region" aria-label="Ses düzeyi ayarı">
+        <button type="button" data-do="soundMute" class="vol-mute" id="volMute" aria-label="Sesi kapat"></button>
+        <input type="range" id="volRange" min="0" max="100" value="62" aria-label="Ses seviyesi">
+        <span id="volVal">%62</span>
+      </div>
+    </div>
     <button data-do="light" class="circle glass" id="light"></button>
     <div id="switch" class="glass"><button data-do="3d" aria-label="3 boyutlu salon" aria-pressed="true">3B</button><button data-do="2d" aria-label="2 boyutlu plan" aria-pressed="false">2B</button></div>
   </nav>
@@ -48,5 +55,5 @@
 <div id="notice" role="status" aria-live="polite"></div>
 <div id="intro"><div class="brand">Lumière</div><progress value="4" max="100" aria-label="Salon hazırlanıyor"></progress><small>FİLMLER HAZIRLANIYOR</small></div>
 <script id="data" type="application/json">@Json.Serialize(Model)</script>
-<script type="module" src="/app.js?v=25"></script>
+<script type="module" src="/app.js?v=27"></script>
 </body></html>

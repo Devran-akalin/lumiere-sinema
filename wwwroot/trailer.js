@@ -6,7 +6,8 @@ export function trailerPlayer(movie, screen, projector, reduced, onPause, onAudi
   const video = document.createElement('video');
   video.muted = false;
   video.defaultMuted = false;
-  video.volume = 0.38;
+  let masterVol = 0.62;
+  video.volume = 0.36 * masterVol;
   video.playsInline = true;
   video.loop = true;
   video.preload = 'metadata';
@@ -22,7 +23,7 @@ export function trailerPlayer(movie, screen, projector, reduced, onPause, onAudi
     suspended = false,
     muted = false,
     inSeat = false,
-    targetVol = 0.38;
+    targetVol = 0.36 * masterVol;
   let elapsed = 0,
     last = 0,
     painted = -1,
@@ -104,7 +105,18 @@ export function trailerPlayer(movie, screen, projector, reduced, onPause, onAudi
 
   function setInSeat(seated) {
     inSeat = !!seated;
-    targetVol = inSeat ? 0.88 : 0.36;
+    targetVol = (inSeat ? 0.88 : 0.36) * masterVol;
+  }
+
+  function setVolume(v) {
+    masterVol = T.MathUtils.clamp(v, 0, 1);
+    targetVol = (inSeat ? 0.88 : 0.36) * masterVol;
+    if (masterVol <= 0.001) {
+      if (!muted) setMuted(true);
+    } else {
+      video.volume = targetVol;
+      if (muted) setMuted(false);
+    }
   }
 
   function suspend(value) {
@@ -134,7 +146,7 @@ export function trailerPlayer(movie, screen, projector, reduced, onPause, onAudi
   function stop() {
     active = false;
     inSeat = false;
-    targetVol = 0.36;
+    targetVol = 0.36 * masterVol;
     sync();
     use(projector.texture);
     projector.paint(-1);
@@ -157,6 +169,7 @@ export function trailerPlayer(movie, screen, projector, reduced, onPause, onAudi
     setMuted,
     toggleMute,
     setInSeat,
+    setVolume,
     stop,
     suspend,
     tick,
@@ -166,6 +179,9 @@ export function trailerPlayer(movie, screen, projector, reduced, onPause, onAudi
     },
     get muted() {
       return muted;
+    },
+    get volume() {
+      return masterVol;
     },
     get time() {
       return failed ? elapsed : video.currentTime;
